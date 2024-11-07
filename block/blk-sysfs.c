@@ -29,7 +29,7 @@ struct queue_sysfs_entry {
 static ssize_t
 queue_var_show(unsigned long var, char *page)
 {
-	return sprintf(page, "%lu\n", var);
+	return sysfs_emit(page, "%lu\n", var);
 }
 
 static ssize_t
@@ -161,13 +161,13 @@ static ssize_t queue_discard_granularity_show(struct request_queue *q, char *pag
 static ssize_t queue_discard_max_hw_show(struct request_queue *q, char *page)
 {
 
-	return sprintf(page, "%llu\n",
+	return sysfs_emit(page, "%llu\n",
 		(unsigned long long)q->limits.max_hw_discard_sectors << 9);
 }
 
 static ssize_t queue_discard_max_show(struct request_queue *q, char *page)
 {
-	return sprintf(page, "%llu\n",
+	return sysfs_emit(page, "%llu\n",
 		       (unsigned long long)q->limits.max_discard_sectors << 9);
 }
 
@@ -206,7 +206,7 @@ static ssize_t queue_write_same_max_show(struct request_queue *q, char *page)
 
 static ssize_t queue_write_zeroes_max_show(struct request_queue *q, char *page)
 {
-	return sprintf(page, "%llu\n",
+	return sysfs_emit(page, "%llu\n",
 		(unsigned long long)q->limits.max_write_zeroes_sectors << 9);
 }
 
@@ -220,7 +220,7 @@ static ssize_t queue_zone_append_max_show(struct request_queue *q, char *page)
 {
 	unsigned long long max_sectors = q->limits.max_zone_append_sectors;
 
-	return sprintf(page, "%llu\n", max_sectors << SECTOR_SHIFT);
+	return sysfs_emit(page, "%llu\n", max_sectors << SECTOR_SHIFT);
 }
 
 static ssize_t
@@ -310,8 +310,8 @@ QUEUE_SYSFS_BIT_FNS(stable_writes, STABLE_WRITES, 0);
 static ssize_t queue_zoned_show(struct request_queue *q, char *page)
 {
 	if (blk_queue_is_zoned(q))
-		return sprintf(page, "host-managed\n");
-	return sprintf(page, "none\n");
+		return sysfs_emit(page, "host-managed\n");
+	return sysfs_emit(page, "none\n");
 }
 
 static ssize_t queue_nr_zones_show(struct request_queue *q, char *page)
@@ -389,7 +389,7 @@ queue_rq_affinity_store(struct request_queue *q, const char *page, size_t count)
 
 static ssize_t queue_poll_delay_show(struct request_queue *q, char *page)
 {
-	return sprintf(page, "%d\n", -1);
+	return sysfs_emit(page, "%d\n", -1);
 }
 
 static ssize_t queue_poll_delay_store(struct request_queue *q, const char *page,
@@ -415,7 +415,7 @@ static ssize_t queue_poll_store(struct request_queue *q, const char *page,
 
 static ssize_t queue_io_timeout_show(struct request_queue *q, char *page)
 {
-	return sprintf(page, "%u\n", jiffies_to_msecs(q->rq_timeout));
+	return sysfs_emit(page, "%u\n", jiffies_to_msecs(q->rq_timeout));
 }
 
 static ssize_t queue_io_timeout_store(struct request_queue *q, const char *page,
@@ -436,9 +436,9 @@ static ssize_t queue_io_timeout_store(struct request_queue *q, const char *page,
 static ssize_t queue_wc_show(struct request_queue *q, char *page)
 {
 	if (test_bit(QUEUE_FLAG_WC, &q->queue_flags))
-		return sprintf(page, "write back\n");
+		return sysfs_emit(page, "write back\n");
 
-	return sprintf(page, "write through\n");
+	return sysfs_emit(page, "write through\n");
 }
 
 static ssize_t queue_wc_store(struct request_queue *q, const char *page,
@@ -460,7 +460,7 @@ static ssize_t queue_wc_store(struct request_queue *q, const char *page,
 
 static ssize_t queue_fua_show(struct request_queue *q, char *page)
 {
-	return sprintf(page, "%u\n", test_bit(QUEUE_FLAG_FUA, &q->queue_flags));
+	return sysfs_emit(page, "%u\n", test_bit(QUEUE_FLAG_FUA, &q->queue_flags));
 }
 
 static ssize_t queue_dax_show(struct request_queue *q, char *page)
@@ -558,9 +558,9 @@ static ssize_t queue_wb_lat_show(struct request_queue *q, char *page)
 		return -EINVAL;
 
 	if (wbt_disabled(q))
-		return sprintf(page, "0\n");
+		return sysfs_emit(page, "0\n");
 
-	return sprintf(page, "%llu\n", div_u64(wbt_get_min_lat(q), 1000));
+	return sysfs_emit(page, "%llu\n", div_u64(wbt_get_min_lat(q), 1000));
 }
 
 static ssize_t queue_wb_lat_store(struct request_queue *q, const char *page,
