@@ -167,9 +167,9 @@ int cfg80211_switch_netns(struct cfg80211_registered_device *rdev,
 			continue;
 		wdev->netdev->features &= ~NETIF_F_NETNS_IMMUTABLE;
 		err = dev_change_net_namespace(wdev->netdev, net, "wlan%d");
+		wdev->netdev->features |= NETIF_F_NETNS_IMMUTABLE;
 		if (err)
 			break;
-		wdev->netdev->features |= NETIF_F_NETNS_IMMUTABLE;
 	}
 
 	if (err) {
