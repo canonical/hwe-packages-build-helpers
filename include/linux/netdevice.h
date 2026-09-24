@@ -3363,8 +3363,8 @@ struct softnet_data {
 #ifdef CONFIG_NET_EGRESS
 		u8  skip_txqueue;
 #endif
-#if IS_ENABLED(CONFIG_NF_DUP_NETDEV)
-		u8  nf_dup_skb_recursion;
+#if IS_ENABLED(CONFIG_NETFILTER)
+		u8  nf_xmit_skb_recursion;
 #endif
 	} xmit;
 #ifdef CONFIG_RPS

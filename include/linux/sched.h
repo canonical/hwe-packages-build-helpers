@@ -976,8 +976,8 @@ struct task_struct {
 	unsigned                        in_thrashing:1;
 #endif
 
-#if defined(CONFIG_PREEMPT_RT) && IS_ENABLED(CONFIG_NF_DUP_NETDEV)
-	u8				nf_dup_skb_recursion;
+#if defined(CONFIG_PREEMPT_RT) && IS_ENABLED(CONFIG_NETFILTER)
+	u8				nf_xmit_skb_recursion;
 #endif
 
 	unsigned long			atomic_flags; /* Flags requiring atomic access. */
