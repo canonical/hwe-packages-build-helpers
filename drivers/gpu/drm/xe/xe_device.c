@@ -449,7 +449,9 @@ int xe_device_probe(struct xe_device *xe)
 	int err;
 	u8 id;
 
-	xe_pat_init_early(xe);
+	err = xe_pat_init_early(xe);
+	if (err)
+		return err;
 
 	xe->info.mem_region_mask = 1;
 	err = xe_display_init_nommio(xe);
