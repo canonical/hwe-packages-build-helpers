@@ -187,6 +187,7 @@ static int mailbox_chan_setup(struct scmi_chan_info *cinfo, struct device *dev,
 	shmem = of_parse_phandle(cdev->of_node, "shmem", idx);
 	if (!of_device_is_compatible(shmem, "arm,scmi-shmem")) {
 		of_node_put(shmem);
+		devm_kfree(dev, smbox);
 		return -ENXIO;
 	}
 
@@ -194,6 +195,7 @@ static int mailbox_chan_setup(struct scmi_chan_info *cinfo, struct device *dev,
 	of_node_put(shmem);
 	if (ret) {
 		dev_err(cdev, "failed to get SCMI %s shared memory\n", desc);
+		devm_kfree(dev, smbox);
 		return ret;
 	}
 
@@ -201,6 +203,7 @@ static int mailbox_chan_setup(struct scmi_chan_info *cinfo, struct device *dev,
 	smbox->shmem = devm_ioremap(dev, res.start, size);
 	if (!smbox->shmem) {
 		dev_err(dev, "failed to ioremap SCMI %s shared memory\n", desc);
+		devm_kfree(dev, smbox);
 		return -EADDRNOTAVAIL;
 	}
 
