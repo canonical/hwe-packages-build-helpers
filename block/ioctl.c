@@ -129,6 +129,7 @@ fail:
 static int blk_ioctl_secure_erase(struct block_device *bdev, blk_mode_t mode,
 		void __user *argp)
 {
+	unsigned int bs_mask = bdev_logical_block_size(bdev) - 1;
 	uint64_t start, len, end;
 	uint64_t range[2];
 	int err;
@@ -142,7 +143,9 @@ static int blk_ioctl_secure_erase(struct block_device *bdev, blk_mode_t mode,
 
 	start = range[0];
 	len = range[1];
-	if ((start & 511) || (len & 511))
+	if ((start | len) & bs_mask)
+		return -EINVAL;
+	if (!len)
 		return -EINVAL;
 	if (check_add_overflow(start, len, &end) ||
 	    end > bdev_nr_bytes(bdev))
