@@ -216,6 +216,9 @@ retry_userptr:
 		goto unlock_dma_resv;
 	}
 
+	if (xe_vma_bo(vma))
+		ttm_bo_move_to_lru_tail_unlocked(&xe_vma_bo(vma)->ttm);
+
 	/*
 	 * XXX: Should we drop the lock before waiting? This only helps if doing
 	 * GPU binds which is currently only done if we have to wait for more
