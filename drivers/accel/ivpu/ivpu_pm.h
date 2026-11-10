@@ -18,6 +18,7 @@ struct ivpu_pm_info {
 	struct rw_semaphore reset_lock;
 	atomic_t reset_counter;
 	atomic_t reset_pending;
+	atomic_t recovery_enabled;
 	bool is_warmboot;
 	u32 suspend_reschedule_counter;
 };
