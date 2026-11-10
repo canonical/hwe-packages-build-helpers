@@ -16,6 +16,7 @@
 #include <linux/input/mt.h>
 #include <linux/module.h>
 #include <linux/slab.h>
+#include <linux/spinlock.h>
 #include <linux/workqueue.h>
 
 #include "hid-ids.h"
@@ -147,6 +148,8 @@ struct magicmouse_sc {
 
 	struct hid_device *hdev;
 	struct delayed_work work;
+	spinlock_t work_lock;	/* protects @stopping */
+	bool stopping;
 	struct timer_list battery_timer;
 };
 
@@ -886,6 +889,7 @@ static int magicmouse_probe(struct hid_device *hdev,
 
 	msc->scroll_accel = SCROLL_ACCEL_DEFAULT;
 	msc->hdev = hdev;
+	spin_lock_init(&msc->work_lock);
 	INIT_DEFERRABLE_WORK(&msc->work, magicmouse_enable_mt_work);
 
 	msc->quirks = id->driver_data;
@@ -1002,6 +1006,13 @@ static void magicmouse_remove(struct hid_device *hdev)
 	struct magicmouse_sc *msc = hid_get_drvdata(hdev);
 
 	if (msc) {
+		/*
+		 * Reject requeue attempts from a concurrent reset-resume before
+		 * draining the work, so it cannot be queued again after this.
+		 */
+		spin_lock_irq(&msc->work_lock);
+		msc->stopping = true;
+		spin_unlock_irq(&msc->work_lock);
 		cancel_delayed_work_sync(&msc->work);
 		if (is_usb_magicmouse2(hdev->vendor, hdev->product) ||
 		    is_usb_magictrackpad2(hdev->vendor, hdev->product))
@@ -1020,8 +1031,14 @@ static int magicmouse_reset_resume(struct hid_device *hdev)
 	 * enable report.  Only the HID_TYPE_USBMOUSE interface accepts it, and
 	 * it must be deferred. Sending it inline here is too early.
 	 */
-	if (msc && hdev->type == HID_TYPE_USBMOUSE)
-		schedule_delayed_work(&msc->work, msecs_to_jiffies(500));
+	if (msc && hdev->type == HID_TYPE_USBMOUSE) {
+		unsigned long flags;
+
+		spin_lock_irqsave(&msc->work_lock, flags);
+		if (!msc->stopping)
+			schedule_delayed_work(&msc->work, msecs_to_jiffies(500));
+		spin_unlock_irqrestore(&msc->work_lock, flags);
+	}
 
 	return 0;
 }
