@@ -2722,6 +2722,8 @@ static int intel_pstate_cpu_online(struct cpufreq_policy *policy)
 {
 	struct cpudata *cpu = all_cpu_data[policy->cpu];
 
+	lockdep_assert_held_write(&policy->rwsem);
+
 	pr_debug("CPU %d going online\n", cpu->cpu);
 
 	intel_pstate_init_acpi_perf_limits(policy);
@@ -2733,7 +2735,13 @@ static int intel_pstate_cpu_online(struct cpufreq_policy *policy)
 		 */
 		intel_pstate_hwp_reenable(cpu);
 		cpu->suspended = false;
+
+		/* HWP capabilities may have changed while the CPU was offline. */
+		intel_pstate_get_hwp_cap(cpu);
 	}
+
+	policy->cpuinfo.max_freq = global.turbo_disabled ?
+			cpu->pstate.max_freq : cpu->pstate.turbo_freq;
 
 	return 0;
 }
