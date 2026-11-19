@@ -148,8 +148,12 @@ static int copy_inline_to_page(struct btrfs_inode *inode,
 	 *
 	 * So what's in the range [500, 4095] corresponds to zeroes.
 	 */
-	if (datal < block_size)
-		memzero_page(page, datal, block_size - datal);
+	if (datal < block_size) {
+		const size_t foffset = offset_in_page(file_offset) + datal;
+		const size_t zero_len = round_up(foffset, block_size) - foffset;
+
+		memzero_page(page, foffset, zero_len);
+	}
 
 	btrfs_folio_set_uptodate(fs_info, page_folio(page), file_offset, block_size);
 	btrfs_folio_clear_checked(fs_info, page_folio(page), file_offset, block_size);
