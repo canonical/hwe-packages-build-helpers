@@ -910,6 +910,17 @@ int ip6_fragment(struct net *net, struct sock *sk, struct sk_buff *skb,
 			mtu = IPV6_MIN_MTU;
 	}
 
+	/* PSP and TLS offload need the packet's L4 header, which non-initial
+	 * fragments do not have. Checked after the too-big checks above,
+	 * so that PMTUD for a local socket works.
+	 */
+#ifdef CONFIG_TLS_DEVICE
+	if (unlikely(skb->decrypted)) {
+		err = -EMSGSIZE;
+		goto fail;
+	}
+#endif
+
 	if (np) {
 		u32 frag_size = READ_ONCE(np->frag_size);
 

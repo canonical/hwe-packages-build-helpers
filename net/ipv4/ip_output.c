@@ -777,6 +777,16 @@ int ip_do_fragment(struct net *net, struct sock *sk, struct sk_buff *skb,
 	struct ip_frag_state state;
 	int err = 0;
 
+	/* PSP and TLS offload need the packet's L4 header, which non-initial
+	 * fragments do not have.
+	 */
+#ifdef CONFIG_TLS_DEVICE
+	if (unlikely(skb->decrypted)) {
+		err = -EMSGSIZE;
+		goto fail;
+	}
+#endif
+
 	/* for offloaded checksums cleanup checksum before fragmentation */
 	if (skb->ip_summed == CHECKSUM_PARTIAL) {
 		err = ip_check_csum_start(skb);
