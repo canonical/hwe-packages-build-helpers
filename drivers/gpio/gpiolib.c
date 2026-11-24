@@ -2361,15 +2361,19 @@ static bool gpiod_free_commit(struct gpio_desc *desc)
 	spin_lock_irqsave(&gpio_lock, flags);
 
 	gc = desc->gdev->chip;
-	if (gc && test_bit(FLAG_REQUESTED, &desc->flags)) {
+	if (gc && !test_bit(FLAG_REQUESTED, &desc->flags))
+		goto out;
+
+	kfree_const(desc->label);
+	desc_set_label(desc, NULL);
+
+	if (gc) {
 		if (gc->free) {
 			spin_unlock_irqrestore(&gpio_lock, flags);
 			might_sleep_if(gc->can_sleep);
 			gc->free(gc, gpio_chip_hwgpio(desc));
 			spin_lock_irqsave(&gpio_lock, flags);
 		}
-		kfree_const(desc->label);
-		desc_set_label(desc, NULL);
 		clear_bit(FLAG_ACTIVE_LOW, &desc->flags);
 		clear_bit(FLAG_REQUESTED, &desc->flags);
 		clear_bit(FLAG_OPEN_DRAIN, &desc->flags);
@@ -2388,6 +2392,7 @@ static bool gpiod_free_commit(struct gpio_desc *desc)
 		ret = true;
 	}
 
+out:
 	spin_unlock_irqrestore(&gpio_lock, flags);
 	gpiod_line_state_notify(desc, GPIOLINE_CHANGED_RELEASED);
 
