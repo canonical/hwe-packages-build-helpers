@@ -6204,6 +6204,8 @@ u64 btf_raw_tp_null_mask(const struct bpf_prog *prog)
 	if (!strcmp(tname, "signal_generate") ||
 	    !strcmp(tname, "signal_deliver"))
 		return 0x20;
+	if (!strcmp(tname, "neigh_create"))
+		return 0x4000;
 	return 0;
 }
 
@@ -6368,6 +6370,11 @@ bool btf_ctx_access(int off, int size, enum bpf_access_type type,
 	/* Raw tracepoint arguments always get marked as maybe NULL */
 	if (bpf_prog_is_raw_tp(prog))
 		info->reg_type |= PTR_MAYBE_NULL;
+
+	/* It can be NULL, and programs that do not check it have to load */
+	if (prog->expected_attach_type == BPF_TRACE_RAW_TP && arg == 3 &&
+	    !strcmp(tname, "neigh_create"))
+		info->reg_type = PTR_TO_BTF_ID | PTR_UNTRUSTED;
 
 	if (tgt_prog) {
 		enum bpf_prog_type tgt_type;
