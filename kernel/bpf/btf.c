@@ -6197,6 +6197,16 @@ static bool prog_args_trusted(const struct bpf_prog *prog)
 	}
 }
 
+u64 btf_raw_tp_null_mask(const struct bpf_prog *prog)
+{
+	const char *tname = prog->aux->attach_func_name;
+
+	if (!strcmp(tname, "signal_generate") ||
+	    !strcmp(tname, "signal_deliver"))
+		return 0x20;
+	return 0;
+}
+
 bool btf_ctx_access(int off, int size, enum bpf_access_type type,
 		    const struct bpf_prog *prog,
 		    struct bpf_insn_access_aux *info)
