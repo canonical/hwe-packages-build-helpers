@@ -975,6 +975,7 @@ struct task_struct {
 	/* delay due to memory thrashing */
 	unsigned                        in_thrashing:1;
 #endif
+	unsigned			in_nf_duplicate:1;
 
 #if defined(CONFIG_PREEMPT_RT) && IS_ENABLED(CONFIG_NETFILTER)
 	u8				nf_xmit_skb_recursion;
