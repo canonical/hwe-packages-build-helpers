@@ -22,8 +22,8 @@
 /* Only considers pending TX for now. Caller must take care of locking */
 static int __serial_port_busy(struct uart_port *port)
 {
-	return !uart_tx_stopped(port) &&
-		uart_circ_chars_pending(&port->state->xmit);
+	return port->x_char || (!uart_tx_stopped(port) &&
+		uart_circ_chars_pending(&port->state->xmit));
 }
 
 static int serial_port_runtime_resume(struct device *dev)
