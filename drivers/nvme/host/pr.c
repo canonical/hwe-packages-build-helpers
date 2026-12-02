@@ -190,7 +190,7 @@ static int nvme_pr_resv_report(struct block_device *bdev, void *data,
 
 retry:
 	ret = nvme_send_pr_command(bdev, &c, data, data_len);
-	if (ret == NVME_SC_HOST_ID_INCONSIST &&
+	if ((ret & NVME_SCT_SC_MASK) == NVME_SC_HOST_ID_INCONSIST &&
 	    c.common.cdw11 == cpu_to_le32(NVME_EXTENDED_DATA_STRUCT)) {
 		c.common.cdw11 = 0;
 		*eds = false;
