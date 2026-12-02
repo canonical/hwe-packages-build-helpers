@@ -980,8 +980,10 @@ static inline int perf_cgroup_connect(int fd, struct perf_event *event,
 	}
 
 	ret = perf_cgroup_ensure_storage(event, css);
-	if (ret)
+	if (ret) {
+		css_put(css);
 		goto out;
+	}
 
 	cgrp = container_of(css, struct perf_cgroup, css);
 	event->cgrp = cgrp;
