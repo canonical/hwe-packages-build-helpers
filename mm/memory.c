@@ -1478,7 +1478,7 @@ static unsigned long zap_pte_range(struct mmu_gather *tlb,
 			if (!folio_test_anon(folio)) {
 				if (pte_dirty(ptent)) {
 					folio_mark_dirty(folio);
-					if (tlb_delay_rmap(tlb)) {
+					if (tlb_can_delay_rmap()) {
 						delay_rmap = 1;
 						force_flush = 1;
 					}
